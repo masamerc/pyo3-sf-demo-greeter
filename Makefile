@@ -1,10 +1,10 @@
-.PHONY: build-native build-linux-x86 build-linux-arm build-all
+.PHONY: build-native build-linux-x86 build-linux-arm build-all zip-x86 zip-arm zip-all publish
 
-##### build for native platform (筆者はmacos) #####
+##### Build for native platform (筆者はmacos) #####
 build-native:
 	uvx maturin build --release --out dist
 
-##### build for linux x86_64 #####
+##### Build for linux x86_64 #####
 # 補足:
 # - maturinのDockerイメージはデフォルトで/ioディレクトリをワーキングディレクトリとして想定する
 # - よって/ioをマウントすることでホストの`/dist`にもビルドされる
@@ -15,14 +15,14 @@ build-linux-x86:
 		ghcr.io/pyo3/maturin:latest \
 		build --release --out dist --target x86_64-unknown-linux-gnu
 
-##### build for linux aarch64 #####
+##### Build for linux aarch64 #####
 build-linux-arm:
 	docker run --rm -v $(shell pwd):/io \
 		--platform linux/arm64 \
 		ghcr.io/pyo3/maturin:latest \
 		build --release --out dist --target aarch64-unknown-linux-gnu
 
-##### All #####
+##### Build All #####
 build-all: build-native build-linux-x86 build-linux-arm
 	@echo "All wheels built."
 	@ls -lh dist/
@@ -33,10 +33,9 @@ zip-x86: build-linux-x86
 	@rm -rf /tmp/pyo3-sf-demo-greeter-extract
 	@mkdir -p /tmp/pyo3-sf-demo-greeter-extract
 	@cd /tmp/pyo3-sf-demo-greeter-extract && \
-		unzip -q $(shell pwd)/dist/*-manylinux_2_17_x86_64*.whl && \
-		cd $(shell pwd) && \
-		zip -r dist/pyo3-sf-demo-greeter-x86.zip \
-    		/tmp/pyo3-sf-demo-greeter-extract/pyo3_sf_demo_greeter/
+		unzip -q $(shell pwd)/dist/*-manylinux_2_17_x86_64*.whl
+	@cd /tmp/pyo3-sf-demo-greeter-extract && \
+		zip -r $(shell pwd)/dist/pyo3-sf-demo-greeter-x86.zip pyo3_sf_demo_greeter/
 	@rm -rf /tmp/pyo3-sf-demo-greeter-extract
 	@echo "Created: dist/pyo3-sf-demo-greeter-x86.zip"
 
@@ -46,14 +45,13 @@ zip-arm: build-linux-arm
 	@rm -rf /tmp/pyo3-sf-demo-greeter-extract
 	@mkdir -p /tmp/pyo3-sf-demo-greeter-extract
 	@cd /tmp/pyo3-sf-demo-greeter-extract && \
-		unzip -q $(shell pwd)/dist/*-manylinux_2_17_aarch64*.whl && \
-		cd $(shell pwd) && \
-		zip -r dist/pyo3-sf-demo-greeter-aarch.zip \
-			/tmp/pyo3-sf-demo-greeter-extract/pyo3_sf_demo_greeter/
+		unzip -q $(shell pwd)/dist/*-manylinux_2_17_aarch64*.whl
+	@cd /tmp/pyo3-sf-demo-greeter-extract && \
+		zip -r $(shell pwd)/dist/pyo3-sf-demo-greeter-aarch.zip pyo3_sf_demo_greeter/
 	@rm -rf /tmp/pyo3-sf-demo-greeter-extract
 	@echo "Created: dist/pyo3-sf-demo-greeter-aarch.zip"
 
-##### All ZIPs #####
+##### ZIP All #####
 zip-all: zip-x86 zip-arm
 	@echo "All ZIP files created:"
 	@ls -lh dist/*.zip
