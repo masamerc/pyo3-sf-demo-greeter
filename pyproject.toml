@@ -1,0 +1,22 @@
+[project]
+name = "pyo3-sf-demo-greeter"
+version = "0.3.0"
+description = "A demo PyO3 Rust extension for Snowflake UDFs"
+readme = "README.md"
+authors = [
+    { name = "Masa Fukui", email = "masahiro.m.fukui@gmail.com" }
+]
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+pyo3-sf-demo-greeter = "pyo3_sf_demo_greeter:main"
+
+[tool.maturin]
+module-name = "pyo3_sf_demo_greeter._core"
+python-packages = ["pyo3_sf_demo_greeter"]
+python-source = "src"
+
+[build-system]
+requires = ["maturin>=1.0,<2.0"]
+build-backend = "maturin"
